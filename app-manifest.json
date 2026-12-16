@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "slug": "wordpress",
+  "name": "WordPress",
+  "description": "Connect a self-hosted WordPress site: read and manage posts, pages, media, comments, categories, tags and settings from Marvin, and sync the site's content into the warehouse.",
+  "version": "0.1.0",
+  "category": "INTEGRATION",
+  "kind": "integration",
+  "logoUrl": "https://www.google.com/s2/favicons?domain=wordpress.org&sz=64",
+  "isPublished": true,
+  "isActive": true,
+  "allowedAuthModes": [
+    "shared",
+    "per_user"
+  ],
+  "defaultAuthMode": "per_user",
+  "ownerOrg": {
+    "slug": "wordpress",
+    "name": "WordPress",
+    "description": "WordPress — seeded provider organization for the WordPress App bundle.",
+    "logoUrl": "https://www.google.com/s2/favicons?domain=wordpress.org&sz=64",
+    "isPublic": true,
+    "isActive": true
+  },
+  "skills": [
+    {
+      "name": "wordpress",
+      "id": "84821874-8042-53d4-a7fd-c6bfbbb25a05",
+      "enabledByDefault": false,
+      "tags": [
+        "integration",
+        "cms",
+        "content",
+        "wordpress"
+      ]
+    }
+  ],
+  "authenticationMethods": [
+    {
+      "type": "API_KEY",
+      "secretName": "wordpress-username",
+      "description": "WordPress login name (or email) of the account the Application Password belongs to. Together with wordpress-app-password it forms the HTTP Basic credential for https://<siteUrl>/wp-json/wp/v2/."
+    },
+    {
+      "type": "API_KEY",
+      "secretName": "wordpress-app-password",
+      "description": "WordPress Application Password (WP ≥ 5.6, HTTPS site). Create in WordPress admin → Users → Profile → Application Passwords → name it \"MarvinOS\" → Add New; shown once."
+    }
+  ],
+  "dataSources": [
+    {
+      "source": "wordpress",
+      "connectionProviderKey": "wordpress",
+      "engine": "declared"
+    }
+  ]
+}

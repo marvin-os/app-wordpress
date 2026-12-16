@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "source": "wordpress",
+  "connectionProviderKey": "wordpress",
+  "baseUrl": "https://{fields.siteUrl}/wp-json/wp/v2",
+  "auth": {
+    "scheme": "basic",
+    "username": "fields.username",
+    "password": "fields.appPassword"
+  },
+  "defaults": {
+    "pagination": {
+      "style": "page",
+      "pageParam": "page",
+      "sizeParam": "per_page",
+      "size": 100,
+      "end": {
+        "header": "X-WP-TotalPages"
+      }
+    },
+    "query": {
+      "context": "edit"
+    }
+  },
+  "limits": {
+    "maxInFlight": 2,
+    "requestsPerSecond": 5
+  },
+  "resources": [
+    {
+      "name": "posts",
+      "path": "/posts",
+      "primaryKey": "id",
+      "query": {
+        "status": "any"
+      },
+      "incremental": {
+        "param": "modified_after",
+        "field": "modified_gmt",
+        "format": "iso8601",
+        "lookbackMinutes": 60,
+        "reconcileDays": 7
+      }
+    },
+    {
+      "name": "pages",
+      "path": "/pages",
+      "primaryKey": "id",
+      "query": {
+        "status": "any"
+      },
+      "incremental": {
+        "param": "modified_after",
+        "field": "modified_gmt",
+        "format": "iso8601",
+        "lookbackMinutes": 60,
+        "reconcileDays": 7
+      }
+    },
+    {
+      "name": "media",
+      "path": "/media",
+      "primaryKey": "id",
+      "query": {
+        "status": "any"
+      },
+      "incremental": {
+        "param": "modified_after",
+        "field": "modified_gmt",
+        "format": "iso8601",
+        "lookbackMinutes": 60,
+        "reconcileDays": 7
+      }
+    },
+    {
+      "name": "comments",
+      "path": "/comments",
+      "primaryKey": "id",
+      "query": {
+        "status": "all"
+      }
+    },
+    {
+      "name": "categories",
+      "path": "/categories",
+      "primaryKey": "id"
+    },
+    {
+      "name": "tags",
+      "path": "/tags",
+      "primaryKey": "id"
+    },
+    {
+      "name": "users",
+      "path": "/users",
+      "primaryKey": "id"
+    },
+    {
+      "name": "menus",
+      "path": "/menus",
+      "primaryKey": "id"
+    },
+    {
+      "name": "menu_items",
+      "path": "/menu-items",
+      "primaryKey": "id"
+    }
+  ]
+}

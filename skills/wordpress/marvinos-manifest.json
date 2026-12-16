@@ -1,0 +1,112 @@
+{
+  "name": "wordpress",
+  "version": "0.1.0",
+  "description": "WordPress — posts, pages, media, comments, categories, tags, the connected user and site settings via the WordPress REST API v2 (/wp-json/wp/v2) on the connected site. Reads by default; creating / updating posts and pages and approving comments only on an explicit user request (--allow-write). Auth: HTTP Basic username:application-password from the vaulted wordpress-username + wordpress-app-password, injected on the wire by mbx-proxy; the site address comes from the connection's siteUrl field.",
+  "author": {
+    "type": "global",
+    "id": "marvinos",
+    "name": "MarvinOS"
+  },
+  "publishedAt": "2026-12-16T00:00:00Z",
+  "requires": {
+    "apis": [
+      "{siteUrl}"
+    ],
+    "bins": [
+      "node"
+    ]
+  },
+  "install": [],
+  "setup": {
+    "secrets": [
+      {
+        "name": "wordpress-username",
+        "description": "WordPress login name (or email) of the user whose Application Password is connected (connection field username, non-sensitive). Combined with wordpress-app-password by mbx-proxy into `Authorization: Basic base64(username:app-password)` on outbound HTTPS to https://<siteUrl>/wp-json/wp/v2/; the CLI sends Authorization: proxy-internal and never sees either value.",
+        "required": true,
+        "openclawDummyValue": "proxy-internal"
+      },
+      {
+        "name": "wordpress-app-password",
+        "description": "WordPress Application Password (connection field appPassword) created in WordPress admin → Users → Profile → Application Passwords → \"MarvinOS\" → Add New. Combined with wordpress-username by mbx-proxy into `Authorization: Basic base64(username:app-password)` on outbound HTTPS to https://<siteUrl>/wp-json/wp/v2/. Spaces in the pasted value are fine — WordPress ignores them.",
+        "required": true,
+        "openclawDummyValue": "proxy-internal"
+      }
+    ],
+    "oauth": []
+  },
+  "routes": [
+    {
+      "group": "WordPress REST API v2",
+      "description": "WordPress core REST API (namespace wp/v2) on the connected site — posts, pages, media, comments, categories, tags, the connected user and site settings. baseUrl carries the site address: {siteUrl} is resolved from the WordPress connection's non-secret siteUrl field when the connection is saved. Auth: HTTP Basic (username:application-password) from the vaulted wordpress-username + wordpress-app-password, combined, Base64-encoded and injected by mbx-proxy. List endpoints page with page / per_page (max 100) and answer X-WP-Total / X-WP-TotalPages headers; pass context=edit to see unpublished content and raw fields (needs the matching capability). wordpress commands: `me`, `settings`, `posts`, `post`, `create-post`, `update-post`, `pages`, `page`, `create-page`, `update-page`, `media`, `media-item`, `comments`, `approve-comment`, `categories`, `tags`.",
+      "baseUrl": "https://{siteUrl}/wp-json/wp/v2",
+      "auth": {
+        "type": "apiKey",
+        "description": "HTTP Basic auth: Authorization: Basic base64(username:application-password). mbx-proxy combines the vaulted wordpress-username and wordpress-app-password secrets (connection fields username + appPassword) and injects the Authorization header on outbound HTTPS to the site host. The CLI sends Authorization: proxy-internal on every call.",
+        "headerName": "Authorization",
+        "template": "Basic {{basic-pair:username:appPassword}}",
+        "secrets": {
+          "username": { "secretName": "wordpress-username", "connectionField": "username" },
+          "appPassword": { "secretName": "wordpress-app-password", "connectionField": "appPassword" }
+        },
+        "secretName": "wordpress-app-password",
+        "connectionField": "appPassword",
+        "resolveOrder": [
+          "user",
+          "organization"
+        ]
+      },
+      "endpoints": [
+        { "method": "GET", "path": "/users/me", "description": "The user behind the Application Password: id, name, slug, roles and capabilities (context=edit). Cheapest call to prove the connection works." },
+        { "method": "GET", "path": "/settings", "description": "Site settings (title, description, url, timezone, date_format, language, posts_per_page, default_category …). Requires the manage_options capability (Administrator)." },
+        { "method": "GET", "path": "/posts", "description": "List posts. Filters: search, status (publish|future|draft|pending|private|trash|any; non-publish statuses need context=edit), author, categories, tags, after/before and modified_after/modified_before (ISO 8601), orderby (date|modified|title|id), order, page, per_page (max 100), _fields." },
+        { "method": "POST", "path": "/posts", "description": "WRITE: create a post (title, content, excerpt, status, slug, categories[], tags[], date, author). Defaults to status=draft. CLI requires --allow-write." },
+        { "method": "GET", "path": "/posts/{id}", "description": "One post by id — title, content, excerpt, status, slug, link, author, categories, tags, featured_media, date/modified (site tz) and date_gmt/modified_gmt." },
+        { "method": "POST", "path": "/posts/{id}", "description": "WRITE: update a post's fields (title, content, excerpt, status, slug, categories, tags …). status=trash moves it to the trash. CLI requires --allow-write." },
+        { "method": "GET", "path": "/pages", "description": "List pages. Filters: search, status, parent, menu_order, after/before, modified_after/modified_before, orderby, order, page, per_page (max 100)." },
+        { "method": "POST", "path": "/pages", "description": "WRITE: create a page (title, content, status, slug, parent, menu_order, template). Defaults to status=draft. CLI requires --allow-write." },
+        { "method": "GET", "path": "/pages/{id}", "description": "One page by id — title, content, status, slug, link, parent, menu_order, template." },
+        { "method": "POST", "path": "/pages/{id}", "description": "WRITE: update a page's fields. CLI requires --allow-write." },
+        { "method": "GET", "path": "/media", "description": "List media library items. Filters: search, media_type (image|video|audio|application), mime_type, parent, after/before, modified_after, orderby, order, page, per_page (max 100)." },
+        { "method": "GET", "path": "/media/{id}", "description": "One media item — source_url, mime_type, alt_text, caption, media_details (sizes, width, height), post (attached to)." },
+        { "method": "GET", "path": "/comments", "description": "List comments. Filters: post, status (approve|hold|spam|trash|all; non-approved needs moderate_comments), search, author_email, after/before, orderby, order, page, per_page (max 100)." },
+        { "method": "POST", "path": "/comments/{id}", "description": "WRITE: update a comment — the CLI uses it to approve a pending comment (status=approved). CLI requires --allow-write." },
+        { "method": "GET", "path": "/categories", "description": "List categories (id, name, slug, parent, count). Filters: search, parent, post, slug, hide_empty, page, per_page (max 100)." },
+        { "method": "GET", "path": "/tags", "description": "List tags (id, name, slug, count). Filters: search, post, slug, hide_empty, page, per_page (max 100)." }
+      ]
+    }
+  ],
+  "requiredConnections": [
+    {
+      "requirementSlug": "api-key",
+      "displayName": "WordPress Application Password",
+      "description": "WordPress site address plus a username and an Application Password (three fields). Create the password in WordPress admin → Users → Profile → Application Passwords (WordPress 5.6+, HTTPS). Marvin Base64-encodes username:app-password at call time and injects it as `Authorization: Basic …` on outbound HTTPS to https://<siteUrl>/wp-json/wp/v2/.",
+      "connectionAuthenticationType": "api_key",
+      "providerKey": "wordpress",
+      "fieldShape": {
+        "fields": [
+          {
+            "name": "siteUrl",
+            "label": "Site URL",
+            "required": true,
+            "sensitive": false
+          },
+          {
+            "name": "username",
+            "label": "WordPress username",
+            "required": true,
+            "sensitive": false,
+            "secretName": "wordpress-username"
+          },
+          {
+            "name": "appPassword",
+            "label": "Application Password",
+            "required": true,
+            "sensitive": true,
+            "secretName": "wordpress-app-password"
+          }
+        ]
+      },
+      "required": true
+    }
+  ]
+}
