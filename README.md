@@ -122,8 +122,9 @@ resources replace this connection's rows on every run.
 - Created in WordPress admin → **Users → Profile → Application Passwords** →
   name `MarvinOS` → *Add New Application Password*. Shown once as six groups of
   four characters; pasting it **with or without spaces** is fine (WordPress
-  strips them before comparing). It is not the login password and can be
-  revoked from the same screen.
+  strips them before comparing). It is **not the wp-admin login password** —
+  the most common connect mistake is pasting the normal login password, which
+  WordPress rejects. It can be revoked from the same screen.
 - Requires **WordPress 5.6+** and the site served over **HTTPS** (core refuses
   Application Passwords over plain http; the recipe's `siteUrl` regex and the
   CLI reject `http://`).
@@ -136,9 +137,24 @@ resources replace this connection's rows on every run.
 - **Plain permalinks** (`?rest_route=/wp/v2/...`) are **not supported in v1**
   — the declared-source design templates only `https://<site>/wp-json/...`.
   Switch the site to any pretty permalink structure.
-- Some hosts strip the `Authorization` header on CGI/FastCGI PHP; WordPress
-  then answers `401 rest_not_logged_in`. The usual fix is the `.htaccess`
-  rule `RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]`.
+- **`401 rest_not_logged_in` from the Test / `me`** means the Basic
+  credential never reached WordPress' authentication. By far the most common
+  cause is that **Application Passwords are disabled on the site by a
+  security plugin** — Wordfence Login Security ships with *"Disable WordPress
+  application passwords"* **on by default**; Solid Security (iThemes) and
+  "Disable REST API" plugins can do the same. Diagnose without credentials:
+  open `https://<site>/wp-json/` and look at the top-level `authentication`
+  key — it must list `application-passwords`; an empty `[]` / `{}` means
+  they are disabled and WordPress silently drops the `Authorization` header.
+  Fixes: Wordfence → Login Security → Settings → untick *Disable WordPress
+  application passwords* → Save; Solid Security → Settings → WordPress
+  Tweaks → REST API / Application Passwords; other REST-blocking plugins →
+  allow the `wp/v2` namespace for authenticated users. The recipe carries this
+  as the `application-passwords-enabled` prerequisite and as an early step
+  so the user checks before pasting a password.
+- Less often, the host strips the `Authorization` header on CGI/FastCGI PHP
+  (same `401 rest_not_logged_in`). The usual fix is the `.htaccess` rule
+  `RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]`.
 - The recipe's test probe is `GET https://{siteUrl}/wp-json/wp/v2/users/me`
   expecting 200 (`connectedAs: $.name`).
 

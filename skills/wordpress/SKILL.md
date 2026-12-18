@@ -40,10 +40,21 @@ metadata:
 >   username and the site address on the **WordPress App page** in MarvinOS
 >   (Connect). `wordpress.js` prints the `X-MarvinOS-Proxy-Hint` header as
 >   `proxyHint`.
+> - A 401 `incorrect_password` / `invalid_username` means the credential is wrong — ask whether the user pasted their
+>   wp-admin *login* password instead of a generated **Application Password** (wp-admin → Users → Profile → Application Passwords).
 > - A 401 `rest_not_logged_in` means the Basic header never reached WordPress
->   (site on http://, Application Passwords disabled, or the host strips the
->   `Authorization` header) — a site configuration problem, not a wrong
->   password. A 403 `rest_cannot_*` / `rest_forbidden` means the connected
+>   — a site configuration problem, not a wrong password. Most often
+>   **Application Passwords are disabled on the site by a security plugin**
+>   (Wordfence Login Security's "Disable WordPress application passwords" is
+>   ON by default; Solid Security / "Disable REST API" plugins do the same);
+>   less often the site is on http:// or the host strips the `Authorization`
+>   header. Diagnose without credentials: `curl -s https://<site>/wp-json/`
+>   (unauthenticated, public) and look at the top-level `authentication`
+>   key — it must list `application-passwords`; empty `[]`/`{}` = disabled.
+>   Tell the user: Wordfence → Login Security → Settings → untick "Disable
+>   WordPress application passwords" → Save (Solid Security → Settings →
+>   WordPress Tweaks → REST API / Application Passwords), then press Test
+>   again. A 403 `rest_cannot_*` / `rest_forbidden` means the connected
 >   user's role is too low for that call. Both exit 4.
 > - To find out whether it works: **just run `me`.**
 
