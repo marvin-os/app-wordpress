@@ -122,8 +122,9 @@ resources replace this connection's rows on every run.
 - Created in WordPress admin → **Users → Profile → Application Passwords** →
   name `MarvinOS` → *Add New Application Password*. Shown once as six groups of
   four characters; pasting it **with or without spaces** is fine (WordPress
-  strips them before comparing). It is not the login password and can be
-  revoked from the same screen.
+  strips them before comparing). It is **not the wp-admin login password** —
+  the most common connect mistake is pasting the normal login password, which
+  WordPress rejects. It can be revoked from the same screen.
 - Requires **WordPress 5.6+** and the site served over **HTTPS** (core refuses
   Application Passwords over plain http; the recipe's `siteUrl` regex and the
   CLI reject `http://`).

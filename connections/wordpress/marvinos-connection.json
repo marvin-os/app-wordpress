@@ -9,7 +9,7 @@
       "id": "api-key",
       "authType": "api_key",
       "audience": "member",
-      "label": "WordPress Application Password",
+      "label": "WordPress Application Password (not your wp-admin login password)",
       "prerequisites": [
         {
           "id": "application-passwords-enabled",
@@ -28,11 +28,11 @@
         }
       ],
       "steps": [
-        "Sign in to your WordPress admin (https://<your-site>/wp-admin) as the user Marvin should act as — an Administrator if the warehouse sync should include users, comments and menus; the site must run WordPress 5.6 or newer over HTTPS",
+        "Sign in to your WordPress admin (https://<your-site>/wp-admin) as the user Marvin should act as — an Administrator if the warehouse sync should include users, comments and menus. You will generate a separate Application Password for Marvin in the next steps; your normal wp-admin login password will NOT work for the connection",
         "Before creating the password, open https://<your-site>/wp-json/ and check that \"authentication\" lists \"application-passwords\" — if it is empty, Application Passwords are disabled (Wordfence Login Security does this by default: Wordfence → Login Security → Settings → untick \"Disable WordPress application passwords\"); see the prerequisite above",
-        "Go to Users → Profile (or Users → All Users → the account) and scroll to the Application Passwords section",
-        "Enter the name \"MarvinOS\" in New Application Password Name and click Add New Application Password",
-        "Copy the password WordPress shows (24 characters in groups of four, e.g. abcd EFGH ijkl MNOP qrst UVWX) — it is shown only once; pasting it with or without the spaces is fine",
+        "Go to Users → Profile (or Users → All Users → the account) and scroll down to the \"Application Passwords\" section near the bottom of the page. If the section is missing, Application Passwords are disabled on the site — go back to step 2",
+        "In \"New Application Password Name\" type MarvinOS and click \"Add New Application Password\" — WordPress generates a new 24-character password just for this connection",
+        "Copy the generated password WordPress shows in the green box (24 characters in groups of four, e.g. abcd EFGH ijkl MNOP qrst UVWX) — it is shown only once; pasting it with or without the spaces is fine. This is the value for the \"Application Password\" field below, NOT your login password",
         "Note the site address — the host (and path, if WordPress lives in a sub-directory) you open the site at, e.g. example.com or example.com/blog; the REST API is served at https://<site>/wp-json/wp/v2/",
         "Open the WordPress App page in MarvinOS and click Connect",
         "Enter the Site URL, the WordPress username (or email) and the Application Password, then Save — MarvinOS vaults the values and Marvin uses them through the proxy without ever seeing them"
@@ -53,19 +53,19 @@
           "label": "WordPress username",
           "sensitive": false,
           "required": true,
-          "where": "The login name (or email address) of the WordPress user who created the Application Password — WordPress admin → Users → Profile → Username.",
+          "where": "The login name (or email address) of the WordPress user who generated the Application Password — wp-admin → Users → Profile → Username. Use the same account on both fields.",
           "format": "^[^:\\s]+(?:\\s[^:\\s]+)*$",
           "helper": "Marvin sends username:application-password as HTTP Basic auth on every call to https://<siteUrl>/wp-json/wp/v2/. Everything Marvin can read or change is limited by this user's role.",
           "placeholder": "editor"
         },
         {
           "name": "appPassword",
-          "label": "Application Password",
+          "label": "Application Password (generated in wp-admin — not your login password)",
           "sensitive": true,
           "required": true,
           "where": "WordPress admin → Users → Profile → Application Passwords → New Application Password Name \"MarvinOS\" → Add New Application Password: the generated password, shown once (WordPress core shows 24 characters in groups of four; some hosts and WordPress.com differ).",
           "format": "^\\s*\\S(?:[\\s\\S]{6,126}\\S)?\\s*$",
-          "helper": "Paste it exactly as shown — with or without spaces; WordPress accepts both. The Test button verifies it against your site. This is NOT the user's login password. Revoke it any time from the same Application Passwords screen.",
+          "helper": "NOT your WordPress login password — that will be rejected. Paste the 24-character password WordPress generated under Users → Profile → Application Passwords (with or without spaces, both work). Don't have one yet? Create it: wp-admin → Users → Profile → Application Passwords → name it \"MarvinOS\" → Add New Application Password. If that section is missing, a security plugin has disabled Application Passwords (Wordfence → Login Security → Settings → untick \"Disable WordPress application passwords\"); you can confirm at https://<your-site>/wp-json/ — \"authentication\" must list \"application-passwords\". Revoke it any time from the same screen.",
           "placeholder": "abcd EFGH ijkl MNOP qrst UVWX"
         }
       ],

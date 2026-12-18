@@ -40,6 +40,8 @@ metadata:
 >   username and the site address on the **WordPress App page** in MarvinOS
 >   (Connect). `wordpress.js` prints the `X-MarvinOS-Proxy-Hint` header as
 >   `proxyHint`.
+> - A 401 `incorrect_password` / `invalid_username` means the credential is wrong — ask whether the user pasted their
+>   wp-admin *login* password instead of a generated **Application Password** (wp-admin → Users → Profile → Application Passwords).
 > - A 401 `rest_not_logged_in` means the Basic header never reached WordPress
 >   — a site configuration problem, not a wrong password. Most often
 >   **Application Passwords are disabled on the site by a security plugin**
