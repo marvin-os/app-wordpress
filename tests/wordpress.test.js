@@ -148,6 +148,27 @@ test("recipe test probe: GET /wp-json/wp/v2/users/me on the site, expecting 200"
   assert.equal(t.expect.status, 200);
 });
 
+test("recipe prerequisite: Application Passwords must be enabled — names Wordfence and the /wp-json/ authentication check", () => {
+  const m = recipe.methods[0];
+  const p = (m.prerequisites || []).find((x) => x.id === "application-passwords-enabled");
+  assert.ok(p, "application-passwords-enabled prerequisite present");
+  assert.equal(p.audience, "admin");
+  assert.equal(p.tier, "organization");
+  assert.deepEqual(p.fields, []);
+  assert.match(p.summary, /Wordfence/);
+  const text = [p.summary, ...p.steps].join("\n");
+  assert.match(text, /\/wp-json\//);
+  assert.match(text, /application-passwords/);
+  assert.match(text, /Disable WordPress application passwords/);
+  assert.match(text, /Solid Security/);
+  assert.match(text, /WordPress\.com/);
+  // the user is told to check before creating the password, and the probe note leads with the disabled-AP diagnosis
+  const checkIdx = m.steps.findIndex((s) => /\/wp-json\//.test(s) && /application-passwords/.test(s));
+  const createIdx = m.steps.findIndex((s) => /Add New Application Password/.test(s));
+  assert.ok(checkIdx >= 0 && checkIdx < createIdx, "wp-json check step precedes the create-password step");
+  assert.match(m.test.expect.note, /401 rest_not_logged_in = Application Passwords are disabled on the site \(security plugin — Wordfence Login Security/);
+});
+
 // ---------------------------------------------------------------------------
 // skill manifest — basic-pair wiring mirrors WooCommerce
 // ---------------------------------------------------------------------------
