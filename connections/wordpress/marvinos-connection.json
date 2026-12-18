@@ -10,8 +10,26 @@
       "authType": "api_key",
       "audience": "member",
       "label": "WordPress Application Password",
+      "prerequisites": [
+        {
+          "id": "application-passwords-enabled",
+          "audience": "admin",
+          "tier": "organization",
+          "summary": "Application Passwords must be enabled on the site (WordPress 5.6+, HTTPS). Security plugins often turn them off — Wordfence Login Security does by default — and the Test then fails with 401 rest_not_logged_in.",
+          "where": "https://<your-site>/wp-json/",
+          "steps": [
+            "Open https://<your-site>/wp-json/ in a browser and look at the \"authentication\" key near the top: it must list \"application-passwords\" — an empty {} or [] means Application Passwords are disabled and the Test will fail with 401 rest_not_logged_in",
+            "Wordfence (Login Security): WordPress admin → Wordfence → Login Security → Settings → untick \"Disable WordPress application passwords\" → Save Changes",
+            "Solid Security (formerly iThemes Security): Security → Settings → WordPress Tweaks (Features → Advanced) → make sure REST API / Application Passwords are not restricted",
+            "Any other \"Disable REST API\" / API-blocking plugin: allow the wp/v2 namespace for authenticated users (or add the MarvinOS user to its allow-list)",
+            "WordPress.com simple/free plans do not offer Application Passwords — the site needs a Business plan or higher with plugins enabled (or wait for the WordPress.com sign-in method); reload https://<your-site>/wp-json/ afterwards and confirm \"application-passwords\" now appears"
+          ],
+          "fields": []
+        }
+      ],
       "steps": [
         "Sign in to your WordPress admin (https://<your-site>/wp-admin) as the user Marvin should act as — an Administrator if the warehouse sync should include users, comments and menus; the site must run WordPress 5.6 or newer over HTTPS",
+        "Before creating the password, open https://<your-site>/wp-json/ and check that \"authentication\" lists \"application-passwords\" — if it is empty, Application Passwords are disabled (Wordfence Login Security does this by default: Wordfence → Login Security → Settings → untick \"Disable WordPress application passwords\"); see the prerequisite above",
         "Go to Users → Profile (or Users → All Users → the account) and scroll to the Application Passwords section",
         "Enter the name \"MarvinOS\" in New Application Password Name and click Add New Application Password",
         "Copy the password WordPress shows (24 characters in groups of four, e.g. abcd EFGH ijkl MNOP qrst UVWX) — it is shown only once; pasting it with or without the spaces is fine",
@@ -59,7 +77,7 @@
         "expect": {
           "status": 200,
           "connectedAs": "$.name",
-          "note": "GET /wp-json/wp/v2/users/me with Authorization: Basic base64(username:appPassword) returns the connected user (id, name, slug). 401 rest_not_logged_in = the Basic header did not reach WordPress (site over http://, Application Passwords disabled, or the host strips the Authorization header); 401/403 rest_cannot_... = wrong username/password or the password was revoked; 404 = not a WordPress site, Plain permalinks (?rest_route= only) or the REST API is disabled."
+          "note": "GET /wp-json/wp/v2/users/me with Authorization: Basic base64(username:appPassword) returns the connected user (id, name, slug). 401 rest_not_logged_in = Application Passwords are disabled on the site (security plugin — Wordfence Login Security's \"Disable WordPress application passwords\" is on by default; check that https://<site>/wp-json/ lists \"application-passwords\" under \"authentication\") or the host strips the Authorization header (or the site is on http://); 401/403 rest_cannot_... = wrong username/password or the password was revoked; 404 = not a WordPress site, Plain permalinks (?rest_route= only) or the REST API is disabled."
         }
       }
     }
