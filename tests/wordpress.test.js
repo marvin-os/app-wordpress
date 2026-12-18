@@ -119,15 +119,15 @@ test("recipe siteUrl format: host, optional https://, optional path, optional tr
   }
 });
 
-test("recipe appPassword format: 24 alphanumerics in groups of four, with or without spaces; not a login password", () => {
+test("recipe appPassword format: permissive (8+ chars, any shape) — the live Test probe is the real check", () => {
   const re = fieldRe("appPassword");
   assert.match("abcd EFGH ijkl MNOP qrst UVWX", re);
   assert.match("abcdEFGHijklMNOPqrstUVWX", re);
-  assert.match("AbCd1234EfGh5678IjKl9012", re);
-  assert.doesNotMatch("hunter2", re);
-  assert.doesNotMatch("abcd EFGH ijkl MNOP qrst UVW", re);
-  assert.doesNotMatch("abcd EFGH ijkl MNOP qrst UVWX!", re);
-  assert.doesNotMatch("abcd:EFGH ijkl MNOP qrst UVWX", re);
+  assert.match("  abcd EFGH ijkl MNOP qrst UVWX  ", re);
+  assert.match("x8Gh-2kLq_9ZpQ1a", re);
+  assert.match("abcd:EFGH ijkl MNOP qrst UVWX", re);
+  assert.doesNotMatch("", re);
+  assert.doesNotMatch("short", re);
 });
 
 test("recipe username format: login name or email; no colon (Basic auth separator), no leading/trailing space", () => {

@@ -164,7 +164,7 @@ resources replace this connection's rows on every run.
   follow-up (keep the site path in `hostPlaceholderValue` / route path).
 - **Regexes.** `siteUrl`: optional `https://`, a hostname, optional path
   segments, optional trailing slash — `http://`, ports, query strings are
-  refused. `appPassword`: `^(?:[A-Za-z0-9]{4}\s?){5}[A-Za-z0-9]{4}$`.
+  refused. `appPassword`: permissive — 8+ characters, any shape, surrounding whitespace tolerated (WordPress core emits 24 alphanumerics in groups of four, but hosts and WordPress.com vary; the connection Test probe is the real check).
   `username`: anything without a colon (the Basic-auth separator) or
   leading/trailing whitespace; an email address works too.
 

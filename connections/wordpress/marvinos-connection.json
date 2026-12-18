@@ -45,9 +45,9 @@
           "label": "Application Password",
           "sensitive": true,
           "required": true,
-          "where": "WordPress admin → Users → Profile → Application Passwords → New Application Password Name \"MarvinOS\" → Add New Application Password: the 24-character password, shown once.",
-          "format": "^(?:[A-Za-z0-9]{4}\\s?){5}[A-Za-z0-9]{4}$",
-          "helper": "Paste it exactly as WordPress shows it — with or without the spaces between the groups of four; WordPress accepts both. This is NOT the user's login password. Revoke it any time from the same Application Passwords screen.",
+          "where": "WordPress admin → Users → Profile → Application Passwords → New Application Password Name \"MarvinOS\" → Add New Application Password: the generated password, shown once (WordPress core shows 24 characters in groups of four; some hosts and WordPress.com differ).",
+          "format": "^\\s*\\S(?:[\\s\\S]{6,126}\\S)?\\s*$",
+          "helper": "Paste it exactly as shown — with or without spaces; WordPress accepts both. The Test button verifies it against your site. This is NOT the user's login password. Revoke it any time from the same Application Passwords screen.",
           "placeholder": "abcd EFGH ijkl MNOP qrst UVWX"
         }
       ],
